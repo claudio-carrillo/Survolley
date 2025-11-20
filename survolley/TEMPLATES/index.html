@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio | SurVolley{% endblock %}
+
+{% block content %}
+    <div class="index-page" style="text-align: center; padding-top: 50px;">
+        <h2>¡Bienvenido al Sistema de Gestión SurVolley!</h2>
+        <p>Tu plataforma de control de pagos, asistencia y certificados.</p>
+        
+        <a href="{% url 'dashboard' %}" 
+           style="display: inline-block; padding: 10px 20px; margin-top: 20px; 
+                  background-color: var(--azul-medio); color: white; 
+                  text-decoration: none; border-radius: 5px; font-weight: bold;">
+            Ir al Dashboard
+        </a>
+    </div>
+{% endblock %}

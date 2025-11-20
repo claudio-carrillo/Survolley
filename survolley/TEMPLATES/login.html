@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Iniciar sesión | SurVolley</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- TailwindCSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+    .accent {
+      color: #0d9488;
+    }
+    .btn-primary {
+      background-color: #0d9488;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover {
+      background-color: #0b7c72;
+    }
+    input {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      padding: 0.5rem;
+      outline: none;
+    }
+    input:focus {
+      border-color: #0d9488;
+      box-shadow: 0 0 0 1px #0d9488;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+  <div class="w-full max-w-sm bg-white shadow-lg rounded-2xl p-8">
+    <h2 class="text-2xl font-bold text-center accent mb-6">Bienvenido a SurVolley 🏐</h2>
+
+    <!-- FORMULARIO SOLO CON RUT -->
+    <form method="POST" action="{% url 'login' %}" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-medium text-gray-600">RUT</label>
+        <input id="rut" type="text" name="username" placeholder="Ej: 209212121-1" required maxlength="12">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-600">Contraseña</label>
+        <input type="password" name="password" placeholder="********" required>
+      </div>
+      <button type="submit" class="btn-primary w-full text-white font-semibold py-2 rounded-lg">
+        Iniciar sesión
+      </button>
+    </form>
+
+    {% if messages %}
+      <div class="mt-4">
+        {% for message in messages %}
+          <div class="text-sm text-center text-red-600 font-medium">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <p class="text-center text-gray-500 text-sm mt-6">
+      © {{ now|date:"Y" }} SurVolley - Todos los derechos reservados
+    </p>
+  </div>
+
+  <!-- VALIDACIÓN VISUAL (NO BLOQUEA EL LOGIN) -->
+  <script>
+    const rutInput = document.getElementById('rut');
+    rutInput.addEventListener('input', () => {
+      const valor = rutInput.value.trim();
+      const rutRegex = /^\d{7,9}-[\dKk]$/;
+      if (!rutRegex.test(valor)) {
+        rutInput.style.borderColor = 'red';
+      } else {
+        rutInput.style.borderColor = '#0d9488';
+      }
+    });
+  </script>
+
+</body>
+</html>

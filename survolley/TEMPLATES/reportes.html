@@ -1,0 +1,226 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes | SurVolley</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<button class="menu-toggle" id="menuToggle"><i class="bi bi-list"></i></button>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <div class="volleyball-icon"><i class="bi bi-volleyball"></i></div>
+        <div>
+            <h2>SurVolley</h2>
+            <p>Gestión Deportiva</p>
+        </div>
+    </div>
+    <ul>
+        <li><a href="{% url 'panel_principal' %}"><i class="bi bi-speedometer2 me-2"></i> Panel</a></li>
+        <li><a href="{% url 'miembros' %}"><i class="bi bi-people-fill me-2"></i> Miembros</a></li>
+        <li><a href="{% url 'asistencia' %}"><i class="bi bi-calendar-check me-2"></i> Asistencia</a></li>
+        <li><a href="{% url 'pagos' %}"><i class="bi bi-cash-coin me-2"></i> Pagos</a></li>
+        <li><a href="{% url 'reportes' %}" class="active"><i class="bi bi-graph-up me-2"></i> Reportes</a></li>
+        {% comment %}
+        <li><a href="{% url 'configuracion' %}"><i class="bi bi-gear me-2"></i> Configuración</a></li>
+        {% endcomment %}
+        <li><a href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</a></li>
+    </ul>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+    <!-- NAVBAR SUPERIOR -->
+    <nav class="navbar navbar-expand-lg navbar-dark px-4 rounded-3 mb-4" style="background-color:#0d9488;">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-semibold" href="#">
+                <i class="bi bi-graph-up me-2"></i> Reportes Generales
+            </a>
+            <a href="{% url 'panel_principal' %}" class="btn btn-light btn-sm">
+                <i class="bi bi-arrow-left-circle me-1"></i> Volver
+            </a>
+        </div>
+    </nav>
+
+    <!-- FILTROS -->
+    <section class="card shadow-sm mb-4">
+        <div class="card-header bg-white border-bottom">
+            <h5 class="mb-0"><i class="bi bi-funnel me-2 text-primary"></i> Filtrar Reportes</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="fecha_inicio" class="form-label">Desde</label>
+                    <input type="date" id="fecha_inicio" name="fecha_inicio" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label for="fecha_fin" class="form-label">Hasta</label>
+                    <input type="date" id="fecha_fin" name="fecha_fin" class="form-control">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-50">
+                        <i class="bi bi-filter"></i> Filtrar
+                    </button>
+                    <button type="button" id="export-pdf" class="btn btn-danger w-50">
+                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- GRÁFICOS -->
+    <section class="row mb-4">
+        <div class="col-lg-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-bottom fw-semibold">
+                    <i class="bi bi-bar-chart me-2"></i> Asistencias Mensuales
+                </div>
+                <div class="card-body">
+                    <canvas id="graficoAsistencia" height="160"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-bottom fw-semibold">
+                    <i class="bi bi-cash-stack me-2"></i> Pagos por Mes
+                </div>
+                <div class="card-body">
+                    <canvas id="graficoPagos" height="160"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TABLA DETALLADA -->
+    <section class="card shadow-sm">
+        <div class="card-header bg-white border-bottom fw-semibold">
+            <i class="bi bi-table me-2"></i> Detalle de Registros
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>Miembro</th>
+                            <th>Fecha</th>
+                            <th>Asistencia</th>
+                            <th>Pago</th>
+                            <th>Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for registro in registros %}
+                        <tr>
+                            <td>{{ registro.miembro }}</td>
+                            <td>{{ registro.fecha|date:"d/m/Y" }}</td>
+                            <td>
+                                {% if registro.asistencia %}
+                                    <span class="badge bg-success">Presente</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Ausente</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if registro.pago_realizado %}
+                                    <span class="badge bg-success">Pagado</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td>${{ registro.monto }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted">No hay registros en este rango</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const graficoAsistencia = new Chart(document.getElementById('graficoAsistencia'), {
+    type: 'bar',
+    data: {
+        labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago'],
+        datasets: [{
+            label: 'Asistencias',
+            data: [45, 52, 48, 60, 55, 63, 58, 62],
+            backgroundColor: '#0a192f'
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+const graficoPagos = new Chart(document.getElementById('graficoPagos'), {
+    type: 'line',
+    data: {
+        labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago'],
+        datasets: [{
+            label: 'Pagos ($)',
+            data: [40000, 42000, 39000, 45000, 47000, 49000, 52000, 55000],
+            borderColor: '#0d9488',
+            backgroundColor: 'rgba(13, 148, 136, 0.1)',
+            tension: 0.3
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+// Exportar PDF
+document.getElementById("export-pdf").addEventListener("click", () => {
+    import('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').then(() => {
+        html2canvas(document.querySelector('.main-content')).then(canvas => {
+            const pdf = new jspdf.jsPDF();
+            const imgData = canvas.toDataURL("image/png");
+            const imgWidth = 190;
+            const pageHeight = 295;
+            const imgHeight = canvas.height * imgWidth / canvas.width;
+            let heightLeft = imgHeight;
+            let position = 10;
+
+            pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+            while (heightLeft >= 0) {
+                position = heightLeft - imgHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+            }
+            pdf.save("reporte_survolley.pdf");
+        });
+    });
+});
+
+const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.getElementById('sidebar');
+menuToggle.addEventListener('click', () => {
+    sidebar.classList.toggle('active');
+    document.body.classList.toggle('menu-open');
+});
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</body>
+</html>

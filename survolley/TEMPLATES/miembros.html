@@ -1,0 +1,175 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miembros | SurVolley</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle"><i class="bi bi-list"></i></button>
+
+<aside class="sidebar" id="sidebar">
+    <h2>SurVolley</h2>
+    <p>Gestión Deportiva</p>
+    <div class="sidebar-logo">
+        <div class="logo-icon">
+            <i class="bi bi-volleyball"></i>
+        </div>
+    </div>
+    <ul>
+        <li><a href="{% url 'panel_principal' %}"><i class="bi bi-speedometer2 me-2"></i> Panel</a></li>
+        <li><a href="{% url 'miembros' %}" class="active"><i class="bi bi-people-fill me-2"></i> Miembros</a></li>
+        <li><a href="{% url 'asistencia' %}"><i class="bi bi-calendar-check me-2"></i> Asistencia</a></li>
+        <li><a href="{% url 'pagos' %}"><i class="bi bi-cash-coin me-2"></i> Pagos</a></li>
+        <li><a href="{% url 'reportes' %}"><i class="bi bi-graph-up me-2"></i> Reportes</a></li>
+        {% comment %}
+        <li><a href="{% url 'configuracion' %}"><i class="bi bi-gear me-2"></i> Configuración</a></li>
+        {% endcomment %}
+        <li><a href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</a></li>
+    </ul>
+</aside>
+
+<main class="main-content">
+    <nav class="navbar navbar-expand-lg navbar-dark px-4 rounded-3 mb-4" style="background-color:#0d9488;">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#"><i class="bi bi-people-fill me-2"></i> Gestión de Miembros</a>
+            <div class="d-flex align-items-center">
+                <span class="text-light me-2 fw-semibold">Admin</span>
+                <img src="https://ui-avatars.com/api/?name=A&background=0d9488&color=fff" class="rounded-circle" width="38" height="38">
+            </div>
+        </div>
+    </nav>
+
+    <div class="topbar">
+        <div class="page-title"><h1>Miembros del Club</h1></div>
+        <form class="d-flex" method="GET">
+            <input type="text" class="form-control me-2" name="q" placeholder="Buscar miembro..." value="{{ request.GET.q }}">
+            <button class="btn btn-primary"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-semibold text-dark mb-0"><i class="bi bi-person-lines-fill me-2 text-success"></i> Lista de Miembros</h4>
+            <button class="btn" data-bs-toggle="modal" data-bs-target="#agregarMiembro"><i class="bi bi-plus-circle me-1"></i> Agregar</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>RUT</th>
+                        <th>Teléfono</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Registro</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for miembro in miembros %}
+                    <tr>
+                        <td>{{ miembro.id }}</td>
+                        <td>{{ miembro.nombre }}</td>
+                        <td>{{ miembro.apellido }}</td>
+                        <td>{{ miembro.rut }}</td>
+                        <td>{{ miembro.telefono }}</td>
+                        <td>{{ miembro.email }}</td>
+                        <td>{{ miembro.get_rol_display }}</td>
+                        <td>{{ miembro.fecha_registro }}</td>
+                        <td>
+                            <a href="{% url 'editar_miembro' miembro.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square"></i></a>
+                            <a href="{% url 'eliminar_miembro' miembro.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar este miembro?')"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="9" class="text-center text-muted py-3">No hay miembros registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<!-- MODAL AGREGAR MIEMBRO -->
+<div class="modal fade" id="agregarMiembro" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-person-plus-fill me-2"></i>Nuevo Miembro</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="POST" class="p-3">
+                {% csrf_token %}
+                <div class="modal-body">
+
+                    <div class="mb-3"><label class="form-label">Nombre</label>
+                        <input type="text" name="nombre" class="form-control" required></div>
+
+                    <div class="mb-3"><label class="form-label">Apellido</label>
+                        <input type="text" name="apellido" class="form-control" required></div>
+
+                    <div class="mb-3"><label class="form-label">RUT</label>
+                        <input type="text" name="rut" class="form-control" required></div>
+
+                    <div class="mb-3"><label class="form-label">Fecha de Nacimiento</label>
+                        <input type="date" name="fecha_nacimiento" class="form-control"></div>
+
+                    <div class="mb-3"><label class="form-label">Teléfono</label>
+                        <input type="text" name="telefono" class="form-control"></div>
+
+                    <div class="mb-3"><label class="form-label">Correo Electrónico</label>
+                        <input type="email" name="email" class="form-control"></div>
+
+                    <!-- CONTRASEÑA -->
+                    <div class="mb-3"><label class="form-label">Contraseña</label>
+                        <input type="password" name="contrasenna" class="form-control" required></div>
+
+                    <!-- NUEVO CAMPO: ROL -->
+                    <div class="mb-3"><label class="form-label">Rol</label>
+                        <select name="rol" class="form-control" required>
+                            <option value="miembro">Miembro</option>
+                            <option value="jugador">Jugador</option>
+                            <option value="entrenador">Entrenador</option>
+                            <option value="coach">Coach</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+
+    menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        document.body.classList.toggle('menu-open');
+    });
+</script>
+
+</body>
+</html>

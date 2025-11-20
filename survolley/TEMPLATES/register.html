@@ -1,0 +1,5 @@
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}  <!-- Esto renderiza todos los campos del formulario -->
+    <button type="submit">Registrar</button>
+</form>

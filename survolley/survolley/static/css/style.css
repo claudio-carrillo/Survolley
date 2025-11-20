@@ -1,0 +1,236 @@
+/* === RESET === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", system-ui, sans-serif;
+}
+
+body {
+    background-color: #f5f7fb;
+    color: #333;
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* === SIDEBAR === */
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    background-color: #0a192f;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 25px 20px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 3px 0 10px rgba(0, 0, 0, 0.15);
+    transition: left 0.3s ease;
+}
+
+/* === LOGO === */
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.volleyball-icon {
+    font-size: 2rem;
+    background: linear-gradient(145deg, #d8e8ff, #b4c7ff);
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+}
+
+.sidebar-logo h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 2px;
+}
+
+.sidebar-logo p {
+    font-size: 13px;
+    color: #9fc2c2;
+    margin: 0;
+}
+
+/* === LINKS DEL SIDEBAR === */
+.sidebar ul {
+    list-style: none;
+    flex-grow: 1;
+    padding-left: 0;
+}
+
+.sidebar ul li {
+    margin-bottom: 12px;
+}
+
+.sidebar ul li a {
+    color: #d8e6e6;
+    text-decoration: none;
+    display: block;
+    padding: 10px 15px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.sidebar ul li a:hover,
+.sidebar ul li a.active {
+    background-color: #0d9488;
+    color: #fff;
+}
+
+/* === MAIN CONTENT === */
+.main-content {
+    margin-left: 260px;
+    padding: 20px;
+    flex: 1;
+    transition: margin-left 0.3s ease;
+}
+
+/* === HEADER / NAVBAR === */
+.navbar {
+    background-color: #0d9488 !important;
+    color: white;
+    border-radius: 10px;
+}
+
+/* === TOPBAR === */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    padding: 15px 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    margin-bottom: 20px;
+}
+
+.topbar .page-title h1 {
+    font-size: 24px;
+    color: #073b3a;
+    margin: 0;
+}
+
+/* === BOTÓN TOGGLE MÓVIL === */
+.menu-toggle {
+    display: none;
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background-color: #0d9488;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 22px;
+    cursor: pointer;
+    z-index: 1100;
+    transition: background-color 0.3s ease;
+}
+
+.menu-toggle:hover {
+    background-color: #0b7a70;
+}
+
+/* === TABLAS Y BOTONES === */
+.table th {
+    background-color: #0d9488;
+    color: white;
+    text-align: center;
+}
+
+.table td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background-color: #0d9488;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #0b7a70;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    border: none;
+}
+
+.btn-danger:hover {
+    background-color: #b02a37;
+}
+
+/* === MOBILE VIEW === */
+@media (max-width: 992px) {
+    .menu-toggle {
+        display: block;
+    }
+
+    .sidebar {
+        left: -260px;
+        position: fixed;
+        transition: left 0.3s ease;
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 70px 20px 20px;
+        transition: margin-left 0.3s ease;
+    }
+
+    /* Fondo oscuro al abrir menú */
+    body.menu-open::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 900;
+        transition: opacity 0.3s ease;
+    }
+}
+
+/* === MODAL === */
+.modal-content {
+    border-radius: 10px;
+}
+
+.modal-header {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+/* === ANIMACIONES SUAVES === */
+.sidebar,
+.main-content,
+.topbar,
+.navbar {
+    transition: all 0.3s ease-in-out;
+}
